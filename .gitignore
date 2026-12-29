@@ -1,0 +1,12 @@
+bin/
+obj/
+publish/
+dist/
+.vs/
+.vscode/
+*.user
+*.7z
+*.zip
+
+# Слишком большой для репозитория: см. раздел «Сборка» в README
+Converters/ffmpeg.exe

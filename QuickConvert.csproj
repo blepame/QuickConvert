@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>Assets\QuickConvert.ico</ApplicationIcon>
+    <Version>1.2.0</Version>
+    <!-- Без этого в сборку попадают 13 папок с ненужными языками. -->
+    <SatelliteResourceLanguages>ru;en</SatelliteResourceLanguages>
+    <DefaultItemExcludes>$(DefaultItemExcludes);publish\**;dist\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Ank.DocToolkit" Version="0.57.3" />
+    <PackageReference Include="PDFsharp-WPF" Version="6.2.4" />
+    <PackageReference Include="PDFsharp" Version="6.2.4" ExcludeAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\QuickConvert.ico" />
+    <Content Include="Converters\**\*">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <!-- FFmpeg запускается как отдельная программа и должен лежать рядом. -->
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </Content>
+</ItemGroup>
+</Project>
