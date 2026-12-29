@@ -66,7 +66,11 @@
 powershell -ExecutionPolicy Bypass -File build-release.ps1
 ```
 
-Архив появится в папке `dist`. Чтобы добавить формат, допишите строку
+Архив появится в папке `dist`. Чтобы выпустить версию на GitHub, поменяйте
+`Version` в `QuickConvert.csproj`, обновите `docs/release-notes.md` и отправьте метку
+с тем же номером, например `v1.3.0`: архив соберётся и опубликуется сам.
+
+Чтобы добавить формат, допишите строку
 в [ConversionCatalog.cs](Services/ConversionCatalog.cs): кнопки создаются
 по этой таблице.
 

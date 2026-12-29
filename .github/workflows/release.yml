@@ -1,0 +1,57 @@
+# Собирает и публикует новую версию, когда в репозиторий приходит метка v*:
+#   git tag v1.3.0
+#   git push origin v1.3.0
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.ref_name }}
+      FFMPEG_BUILD: 2026-05-11-git-17bc88e67f
+      FFMPEG_SHA256: 15577223d5e592d1907e1b2c4743ab345548e91fce257c4bed8aa6ae73500160
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check that the tag matches the project version
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content QuickConvert.csproj)).Project.PropertyGroup.Version | Where-Object { $_ }
+          if ("v$version" -ne $env:TAG) { throw "Tag $env:TAG does not match project version $version" }
+
+      - name: Download FFmpeg and verify its checksum
+        shell: pwsh
+        run: |
+          $name = "ffmpeg-$env:FFMPEG_BUILD-essentials_build"
+          $url = "https://github.com/GyanD/codexffmpeg/releases/download/$env:FFMPEG_BUILD/$name.zip"
+          Invoke-WebRequest $url -OutFile "$env:RUNNER_TEMP\ffmpeg.zip"
+          Expand-Archive "$env:RUNNER_TEMP\ffmpeg.zip" "$env:RUNNER_TEMP\ffmpeg"
+          $exe = Get-ChildItem "$env:RUNNER_TEMP\ffmpeg" -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash
+          if ($hash -ne $env:FFMPEG_SHA256) { throw "Unexpected FFmpeg checksum: $hash" }
+          Copy-Item $exe.FullName Converters\ffmpeg.exe
+
+      - name: Build the archive
+        shell: pwsh
+        run: ./build-release.ps1
+
+      - name: Publish the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = Get-Item dist\*.zip
+          gh release create $env:TAG $zip.FullName --verify-tag --title "QuickConvert $env:TAG" --notes-file docs/release-notes.md
+          if ($LASTEXITCODE -ne 0) { throw 'Release was not created.' }
